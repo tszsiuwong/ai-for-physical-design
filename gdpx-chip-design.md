@@ -25,6 +25,32 @@ GDPx 是分析机构 **SemiAnalysis** 推出的**大模型专业领域能力基�
 
 三类任务合起来覆盖芯片设计的三个高价值环节：**前端实现 + 签核、验证、后端 timing closure**。
 
+### 2.1 任务构成与当前排名（截至 2026-12-22）
+
+Chip Design 领域共有 **34 个任务**：Aria 10 个、Arcverex 10 个、Ergodex 14 个。
+
+**Chip Design 领域排行榜**（页面展示前 15 名，共 33 个模型；默认分数取每个任务 3 次尝试的平均）：
+
+| # | 模型 | 机构 | 得分 | $ / task | 输出 token |
+|---|---|---|---|---|---|
+| 1 | GPT-Ada | OpenAI | **51.3%** | N/A | N/A |
+| 2 | GPT 6.3 Astra | OpenAI | 45.3% | $108 | 444K |
+| 3 | Claude Opus 5.6 | Anthropic | 30.3% | $43.28 | 472K |
+| 4 | Claude Sonnet 5.6 | Anthropic | 14.3% | $19.44 | 397K |
+| 5 | GPT 6.2 Sol | OpenAI | 12.1% | $25.45 | 396K |
+| 6 | Gemini 4 Neon | Google | 11.0% | $25.08 | 315K |
+| 7 | Claude Opus 5.5 | Anthropic | 5.7% | $34.05 | 280K |
+| 8 | Claude Fable 5.2 | Anthropic | 5.1% | $46.57 | 556K |
+| 9 | Claude Sonnet 5.5 | Anthropic | 3.9% | $43.61 | 524K |
+| 10 | GPT-6 Luna | OpenAI | 3.8% | $1.97 | 594K |
+| 11 | DeepSeek 4.1 Flash 1214 | DeepSeek（Open） | 3.3% | $2.75 | 870K |
+| 12 | Kimi K3.1 Pro | Moonshot AI（Open） | 2.0% | $33.87 | 172K |
+| 13 | Muse Wonder Full | Meta | 1.0% | N/A | 167K |
+| 14 | DeepSeek 4.1 Flash 1017 | DeepSeek（Open） | 0.7% | $1.24 | 251K |
+| 15 | Qwen 4 Max | Alibaba | 0.3% | $14.06 | 287K |
+
+> 说明：GPT-Ada、Muse Wonder Full 无公开价格（N/A）。同一天快照的 **All domains 总榜**前五为：Claude Opus 5.6（33.7%）、GPT-Ada（33.6%）、GPT 6.3 Astra（29.3%）、Claude Sonnet 5.6（22.1%）、Claude Fable 5.2（16.4%）。榜单会随模型版本和价格变化，引用请注明快照日期。
+
 ---
 
 ## 3. Aria — Tensor Graph Machine
