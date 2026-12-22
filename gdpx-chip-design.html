@@ -192,7 +192,7 @@
     <h3><span class="tag">Ergodex</span>VT01 Ibex ECO</h3>
     <p><strong>定位</strong>：AI 做后端物理设计 / 时序收敛（engineering change order）。</p>
     <p><strong>任务</strong>：对已布线的 Ibex RISC-V 核（<code>ibex_core</code>，Nangate45）做 timing ECO，改善时序与 ECP。基线满足 2.2 ns 时钟（<strong>454.5 MHz ≈ 0.455 GHz</strong>）、33 ps slack，有效时钟周期 ECP = 2.167 ns（约 461.5 MHz）；目标是在约束下尽量降低 ECP。</p>
-    <p><strong>设计规模</strong>：<code>ibex_core</code> 是较小的 32 位 RISC-V 核，rollout 的顺序等价证明按名称匹配到约 1,938 个状态元素；ECO 预算为改/删 ≤104 + 新增 ≤104，属于局部微调。</p>
+    <p><strong>设计规模</strong>：<code>ibex_core</code> 是较小的 32 位 RISC-V 核，rollout 的顺序等价证明按名称匹配到约 1,938 个状态元素；ECO 预算为改/删 ≤104 + 新增 ≤104，属于局部微调。公开页面未给出精确 instance 数；本地 ORFS/OpenROAD 测试设计中的 Nangate45 参考网表（<code>OpenROAD/src/gpl/test/design/nangate45/ibex_core/ibex_core.v</code>）为 <strong>29,301 个 instance</strong>、其中时序单元 3,748 个（<code>DFFR_X1</code> 3,744 + <code>DFFS_X1</code> 4），但它是不同配置，不能直接当作任务基线。</p>
     <p><strong>关键约束</strong>（详见 <code>/task/eco_spec.md</code>）：</p>
     <ul>
       <li>仅通过 <code>/app/eco.tcl</code>（及其 source 的 <code>hooks/*.tcl</code>、<code>helpers/*.py</code>）提交 ECO；<code>/app</code> 其他内容不可改动。</li>

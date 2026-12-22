@@ -53,6 +53,8 @@
 - **工艺**：Nangate45（FreePDK45）。
 - **基线设计**：已布线的 Ibex core + 相关流程脚本与检查点。
 - **设计规模**：`ibex_core` 是一个较小的 32 位 RISC-V 核；rollout 的顺序等价证明按名称匹配到约 **1,938 个状态元素**。ECO 预算为「改/删 ≤104 + 新增 ≤104」，属于局部微调。
+  - 公开页面未给出任务的精确 instance 数。本地可在 ORFS/OpenROAD 测试设计中找到 Nangate45 的参考网表（如 `OpenROAD/src/gpl/test/design/nangate45/ibex_core/ibex_core.v`，另有 `RePlAce-standalone`、`CircuitOps` 中的相同副本）：**29,301 个 instance**（DEF `COMPONENTS` 同为 29,301），其中时序单元 **3,748 个**（`DFFR_X1` 3,744 + `DFFS_X1` 4）。
+  - 注意：这是 OpenROAD 测试用配置，与 GDPx 任务的基线（LEC 约 1,938 个状态元素）**不是同一版本**，不能直接当作任务的 instance 数。
 
 ### 4.2 允许改什么（核心约束）
 

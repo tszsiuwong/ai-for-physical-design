@@ -83,7 +83,7 @@ GDPx 是分析机构 **SemiAnalysis** 推出的**大模型专业领域能力基�
 
 **任务**：对已布线的 Ibex RISC-V 核（`ibex_core`，Nangate45）做 timing ECO，改善时序与 ECP。基线满足 2.2 ns 时钟（**454.5 MHz ≈ 0.455 GHz**）、33 ps slack，有效时钟周期 ECP = 2.167 ns（约 461.5 MHz）；目标是在约束下尽量降低 ECP。
 
-**设计规模**：`ibex_core` 是较小的 32 位 RISC-V 核，rollout 的顺序等价证明按名称匹配到约 1,938 个状态元素；ECO 预算为改/删 ≤104 + 新增 ≤104，属于局部微调。
+**设计规模**：`ibex_core` 是较小的 32 位 RISC-V 核，rollout 的顺序等价证明按名称匹配到约 1,938 个状态元素；ECO 预算为改/删 ≤104 + 新增 ≤104，属于局部微调。公开页面未给出精确 instance 数；本地 ORFS/OpenROAD 测试设计中的 Nangate45 参考网表（`OpenROAD/src/gpl/test/design/nangate45/ibex_core/ibex_core.v`）为 **29,301 个 instance**、其中时序单元 3,748 个（`DFFR_X1` 3,744 + `DFFS_X1` 4），但它是不同配置，不能直接当作任务基线。
 
 **关键约束**（详见 `/task/eco_spec.md`）：
 - 仅通过 `/app/eco.tcl`（及其 source 的 `hooks/*.tcl`、`helpers/*.py`）提交 ECO；`/app` 其他内容不可改动。

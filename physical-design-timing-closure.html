@@ -155,7 +155,12 @@
       <li><strong>机器</strong>：8 CPU 核、64 GiB RAM、无 GPU。</li>
       <li><strong>工艺</strong>：Nangate45（FreePDK45）。</li>
       <li><strong>基线设计</strong>：已布线的 Ibex core + 相关流程脚本与检查点。</li>
-      <li><strong>设计规模</strong>：<code>ibex_core</code> 是一个较小的 32 位 RISC-V 核；rollout 的顺序等价证明按名称匹配到约 <strong>1,938 个状态元素</strong>。ECO 预算为「改/删 ≤104 + 新增 ≤104」，属于局部微调。</li>
+      <li><strong>设计规模</strong>：<code>ibex_core</code> 是一个较小的 32 位 RISC-V 核；rollout 的顺序等价证明按名称匹配到约 <strong>1,938 个状态元素</strong>。ECO 预算为「改/删 ≤104 + 新增 ≤104」，属于局部微调。
+        <ul>
+          <li>公开页面未给出任务的精确 instance 数。本地可在 ORFS/OpenROAD 测试设计中找到 Nangate45 的参考网表（如 <code>OpenROAD/src/gpl/test/design/nangate45/ibex_core/ibex_core.v</code>，另有 <code>RePlAce-standalone</code>、<code>CircuitOps</code> 中的相同副本）：<strong>29,301 个 instance</strong>（DEF <code>COMPONENTS</code> 同为 29,301），其中时序单元 <strong>3,748 个</strong>（<code>DFFR_X1</code> 3,744 + <code>DFFS_X1</code> 4）。</li>
+          <li>注意：这是 OpenROAD 测试用配置，与 GDPx 任务的基线（LEC 约 1,938 个状态元素）<strong>不是同一版本</strong>，不能直接当作任务的 instance 数。</li>
+        </ul>
+      </li>
     </ul>
 
     <h3>4.2 允许改什么（核心约束）</h3>
