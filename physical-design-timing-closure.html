@@ -201,7 +201,42 @@
     </ul>
   </div>
 
-  <h2>5. 术语表</h2>
+  <h2>5. EDA 工具链与 Timing 报告链路</h2>
+
+  <h3>5.1 用到的 EDA 工具</h3>
+  <table>
+    <thead>
+      <tr><th>工具 / 组件</th><th>在任务中的角色</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>ORFS（OpenROAD-flow-scripts）</strong></td><td>开源 RTL→GDS 流程框架；提供综合、实现与报告脚本；<code>orfs-agent-run</code> 是对它的任务封装</td></tr>
+      <tr><td><strong>OpenROAD</strong></td><td>Floorplan、Placement、CTS、Routing，以及 ECO 应用与增量重布线</td></tr>
+      <tr><td><strong>OpenSTA（<code>sta</code> / <code>dbSta</code>）</strong></td><td>OpenROAD 内置的静态时序分析引擎；读入 SDC、寄生 RC 与工艺库，计算 setup/hold slack、关键路径与 ECP</td></tr>
+      <tr><td><strong>Yosys + slang</strong></td><td>ORFS 综合流程（<code>synth.tcl</code>、<code>synth_preamble.tcl</code>、<code>read_slang</code>），用于从 RTL 重建网表</td></tr>
+      <tr><td><strong>ABC（配合 Yosys）</strong></td><td>顺序等价检查 / frame proof；rollout 记录显示全部 1,938 个状态元素匹配、7,858 个 frame 输出被证明</td></tr>
+      <tr><td><strong>任务封装脚本 <code>/opt/tflow/</code></strong></td><td><code>task_run.py</code>、<code>eco_route.tcl</code>、<code>eco_delta.py</code>，驱动 ECO 试跑与签核</td></tr>
+      <tr><td><strong>Nangate45（FreePDK45）</strong></td><td>45nm 标准单元库与工艺文件</td></tr>
+      <tr><td><strong>Ibex（<code>ibex_core</code>）</strong></td><td>待优化的 RISC-V 核</td></tr>
+      <tr><td><strong>Python 辅助脚本</strong></td><td>解析报告、导出时序路径、搜索单元替换方案、生成 <code>eco.tcl</code></td></tr>
+    </tbody>
+  </table>
+  <blockquote>
+    <p>说明：公开页面只披露部分流程脚本；以上工具名来自任务说明与 rollout 记录。</p>
+    <p>本案例走的是<strong>开源 EDA 栈</strong>；对应的商业工具通常是 PrimeTime / Tempus（STA）、ICC2 / Innovus（实现）、Formality / Conformal（LEC）等。</p>
+  </blockquote>
+
+  <h3>5.2 Timing 的测量与报告方式</h3>
+  <ul>
+    <li><strong>基线报告</strong>：<code>/task/baseline/flow-logs/6_report.json</code> 包含 <code>setup_slack</code>、<code>power__total</code>、<code>design__instance__area</code>、<code>time</code> 等指标；<code>/task/baseline/reports/power.json</code> 记录功耗；基线网表为 <code>/task/baseline/6_final.v</code>。</li>
+    <li><strong>ECP 口径</strong>：基线在 2.2 ns 时钟下 setup slack 为 33 ps，所以 <strong>ECP = 2.2 ns − 0.033 ns = 2.167 ns</strong>，即“标称周期 − 最差 setup slack”。</li>
+    <li><strong>分析流程</strong>：每次 ECO 后，OpenROAD 重布线并提取寄生参数，OpenSTA 重新计算 setup/hold slack、关键路径与 ECP；同时检查布线 DRC、天线效应、面积/功耗/线长上限和顺序 LEC。</li>
+    <li><strong>逐路径分析</strong>：Rollout 中智能体用 Python 配合 OpenSTA 的 Tcl/C++ 接口（如 <code>getTimingPaths</code>、<code>getEndpointSlacks</code>、<code>getPinSlack</code>、<code>getPinArrival</code>）导出最差路径和逐 pin 到达时间，并统计 100 条最差 setup 路径寻找共同瓶颈；相关文件有 <code>path.json</code>、<code>probe.log</code>、<code>fa_paths.log</code>、<code>read_timing.log</code>。</li>
+    <li><strong>迭代日志</strong>：<code>/tmp/tflow-eco/apply.log</code>（带 <code>ECO_*</code> 标记）、<code>route.log</code>、<code>verify.log</code>、<code>delta.json</code>，以及每次试跑的 <code>trial*.log</code>。</li>
+    <li><strong>迭代闭环</strong>：<code>orfs-agent-run eco</code>（从布线检查点快速试跑）→ 查看 ECP / slack / DRC / PPA / 改动数 → 调整 <code>eco.tcl</code> → 最终 <code>orfs-agent-run finish</code>（从 RTL 重建 + 应用 ECO + 重布线，等同签核）。</li>
+    <li><strong>Rollout 结果示例</strong>：7 个单元替换把 ECP 从 2.1671 ns 降到 2.1465 ns，setup/hold 满足，零布线 DRC / 天线违例。</li>
+  </ul>
+
+  <h2>6. 术语表</h2>
   <table>
     <thead>
       <tr><th>术语</th><th>含义</th></tr>
@@ -221,7 +256,7 @@
     </tbody>
   </table>
 
-  <h2>6. 参考链接</h2>
+  <h2>7. 参考链接</h2>
   <ul>
     <li>Ergodex · VT01 Ibex ECO：<a href="https://gdpx.semianalysis.com/rollouts/vt01-ibex-eco">https://gdpx.semianalysis.com/rollouts/vt01-ibex-eco</a></li>
     <li>GDPx Chip Design 领域：<a href="https://gdpx.semianalysis.com/domains/chip-design">https://gdpx.semianalysis.com/domains/chip-design</a></li>

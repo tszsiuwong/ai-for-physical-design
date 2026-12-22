@@ -89,7 +89,37 @@
 - 依赖 `/app` 之外的临时文件 → 签核时丢失。
 - 签核重建超 2.5 小时 → 直接失败。
 
-## 5. 术语表
+## 5. EDA 工具链与 Timing 报告链路
+
+### 5.1 用到的 EDA 工具
+
+| 工具 / 组件 | 在任务中的角色 |
+|---|---|
+| **ORFS（OpenROAD-flow-scripts）** | 开源 RTL→GDS 流程框架；提供综合、实现与报告脚本；`orfs-agent-run` 是对它的任务封装 |
+| **OpenROAD** | Floorplan、Placement、CTS、Routing，以及 ECO 应用与增量重布线 |
+| **OpenSTA（`sta` / `dbSta`）** | OpenROAD 内置的静态时序分析引擎；读入 SDC、寄生 RC 与工艺库，计算 setup/hold slack、关键路径与 ECP |
+| **Yosys + slang** | ORFS 综合流程（`synth.tcl`、`synth_preamble.tcl`、`read_slang`），用于从 RTL 重建网表 |
+| **ABC（配合 Yosys）** | 顺序等价检查 / frame proof；rollout 记录显示全部 1,938 个状态元素匹配、7,858 个 frame 输出被证明 |
+| **任务封装脚本 `/opt/tflow/`** | `task_run.py`、`eco_route.tcl`、`eco_delta.py`，驱动 ECO 试跑与签核 |
+| **Nangate45（FreePDK45）** | 45nm 标准单元库与工艺文件 |
+| **Ibex（`ibex_core`）** | 待优化的 RISC-V 核 |
+| **Python 辅助脚本** | 解析报告、导出时序路径、搜索单元替换方案、生成 `eco.tcl` |
+
+> 说明：公开页面只披露部分流程脚本；以上工具名来自任务说明与 rollout 记录。
+>
+> 本案例走的是**开源 EDA 栈**；对应的商业工具通常是 PrimeTime / Tempus（STA）、ICC2 / Innovus（实现）、Formality / Conformal（LEC）等。
+
+### 5.2 Timing 的测量与报告方式
+
+- **基线报告**：`/task/baseline/flow-logs/6_report.json` 包含 `setup_slack`、`power__total`、`design__instance__area`、`time` 等指标；`/task/baseline/reports/power.json` 记录功耗；基线网表为 `/task/baseline/6_final.v`。
+- **ECP 口径**：基线在 2.2 ns 时钟下 setup slack 为 33 ps，所以 **ECP = 2.2 ns − 0.033 ns = 2.167 ns**，即“标称周期 − 最差 setup slack”。
+- **分析流程**：每次 ECO 后，OpenROAD 重布线并提取寄生参数，OpenSTA 重新计算 setup/hold slack、关键路径与 ECP；同时检查布线 DRC、天线效应、面积/功耗/线长上限和顺序 LEC。
+- **逐路径分析**：Rollout 中智能体用 Python 配合 OpenSTA 的 Tcl/C++ 接口（如 `getTimingPaths`、`getEndpointSlacks`、`getPinSlack`、`getPinArrival`）导出最差路径和逐 pin 到达时间，并统计 100 条最差 setup 路径寻找共同瓶颈；相关文件有 `path.json`、`probe.log`、`fa_paths.log`、`read_timing.log`。
+- **迭代日志**：`/tmp/tflow-eco/apply.log`（带 `ECO_*` 标记）、`route.log`、`verify.log`、`delta.json`，以及每次试跑的 `trial*.log`。
+- **迭代闭环**：`orfs-agent-run eco`（从布线检查点快速试跑）→ 查看 ECP / slack / DRC / PPA / 改动数 → 调整 `eco.tcl` → 最终 `orfs-agent-run finish`（从 RTL 重建 + 应用 ECO + 重布线，等同签核）。
+- **Rollout 结果示例**：7 个单元替换把 ECP 从 2.1671 ns 降到 2.1465 ns，setup/hold 满足，零布线 DRC / 天线违例。
+
+## 6. 术语表
 
 | 术语 | 含义 |
 |---|---|
@@ -105,7 +135,7 @@
 | ORFS | OpenROAD-flow-scripts，开源 RTL→GDS 流程 |
 | Nangate45 | 基于 FreePDK45 的 45nm 标准单元库 |
 
-## 6. 参考链接
+## 7. 参考链接
 
 - Ergodex · VT01 Ibex ECO：<https://gdpx.semianalysis.com/rollouts/vt01-ibex-eco>
 - GDPx Chip Design 领域：<https://gdpx.semianalysis.com/domains/chip-design>

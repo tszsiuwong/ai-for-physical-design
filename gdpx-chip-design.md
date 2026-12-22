@@ -96,6 +96,16 @@ GDPx 是分析机构 **SemiAnalysis** 推出的**大模型专业领域能力基�
 - 8 小时 wall-clock；8 CPU、64 GiB RAM、无 GPU。
 - 会话可能无预警结束，签核使用届时 `/app` 中的内容。
 
+**EDA 工具与 timing 报告**：
+- 开源栈：`orfs-agent-run` 封装 **OpenROAD-flow-scripts（ORFS）**；**OpenROAD** 做 floorplan/place/CTS/route 与 ECO 重布线；**OpenSTA（`sta`/`dbSta`）** 做 STA；**Yosys + slang** 从 RTL 重建网表；**ABC** 配合做顺序等价证明（rollout 记录：1,938 个状态元素匹配、7,858 个 frame 输出被证明）。
+- 任务封装脚本：`/opt/tflow/task_run.py`、`eco_route.tcl`、`eco_delta.py`。
+- 基线报告：`/task/baseline/flow-logs/6_report.json`（`setup_slack`、`power__total`、`design__instance__area`、`time`）、`/task/baseline/reports/power.json`；基线网表 `6_final.v`。
+- ECP 口径：2.2 ns 时钟 − 33 ps slack = **2.167 ns**（标称周期 − 最差 setup slack）。
+- 每次 ECO 后 OpenROAD 重布线并提取寄生，OpenSTA 重算 setup/hold slack、关键路径与 ECP，同时检查 DRC、天线、面积/功耗/线长与 LEC；智能体另用 Python 调 OpenSTA 接口（`getTimingPaths`、`getEndpointSlacks`、`getPinSlack`、`getPinArrival`）导出逐路径数据。
+- 迭代日志：`apply.log`（`ECO_*` 标记）、`route.log`、`verify.log`、`delta.json`、`trial*.log`；试跑用 `orfs-agent-run eco`，最终签核用 `orfs-agent-run finish`。
+- 示例：7 个单元替换把 ECP 从 2.1671 ns 降到 2.1465 ns，setup/hold 满足，零布线 DRC/天线违例。
+- 更详细说明见 `physical-design-timing-closure.md` 第 5 节。
+
 ---
 
 ## 6. 对比总结

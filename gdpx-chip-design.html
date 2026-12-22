@@ -207,6 +207,17 @@
       <li>8 小时 wall-clock；8 CPU、64 GiB RAM、无 GPU。</li>
       <li>会话可能无预警结束，签核使用届时 <code>/app</code> 中的内容。</li>
     </ul>
+    <p><strong>EDA 工具与 timing 报告</strong>：</p>
+    <ul>
+      <li>开源栈：<code>orfs-agent-run</code> 封装 <strong>OpenROAD-flow-scripts（ORFS）</strong>；<strong>OpenROAD</strong> 做 floorplan/place/CTS/route 与 ECO 重布线；<strong>OpenSTA（<code>sta</code>/<code>dbSta</code>）</strong>做 STA；<strong>Yosys + slang</strong> 从 RTL 重建网表；<strong>ABC</strong> 配合做顺序等价证明（rollout 记录：1,938 个状态元素匹配、7,858 个 frame 输出被证明）。</li>
+      <li>任务封装脚本：<code>/opt/tflow/task_run.py</code>、<code>eco_route.tcl</code>、<code>eco_delta.py</code>。</li>
+      <li>基线报告：<code>/task/baseline/flow-logs/6_report.json</code>（<code>setup_slack</code>、<code>power__total</code>、<code>design__instance__area</code>、<code>time</code>）、<code>/task/baseline/reports/power.json</code>；基线网表 <code>6_final.v</code>。</li>
+      <li>ECP 口径：2.2 ns 时钟 − 33 ps slack = <strong>2.167 ns</strong>（标称周期 − 最差 setup slack）。</li>
+      <li>每次 ECO 后 OpenROAD 重布线并提取寄生，OpenSTA 重算 setup/hold slack、关键路径与 ECP，同时检查 DRC、天线、面积/功耗/线长与 LEC；智能体另用 Python 调 OpenSTA 接口（<code>getTimingPaths</code>、<code>getEndpointSlacks</code>、<code>getPinSlack</code>、<code>getPinArrival</code>）导出逐路径数据。</li>
+      <li>迭代日志：<code>apply.log</code>（<code>ECO_*</code> 标记）、<code>route.log</code>、<code>verify.log</code>、<code>delta.json</code>、<code>trial*.log</code>；试跑用 <code>orfs-agent-run eco</code>，最终签核用 <code>orfs-agent-run finish</code>。</li>
+      <li>示例：7 个单元替换把 ECP 从 2.1671 ns 降到 2.1465 ns，setup/hold 满足，零布线 DRC/天线违例。</li>
+      <li>更详细说明见 <code>physical-design-timing-closure.md</code> 第 5 节。</li>
+    </ul>
   </div>
 
   <h2>3. 对比总结</h2>
