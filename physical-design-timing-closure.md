@@ -31,6 +31,7 @@
 
 ## 3. Timing 基础速查
 
+- **周期与频率**：`f = 1 / T`；2.2 ns ≈ **454.5 MHz**（0.455 GHz），1 ns = 1 GHz。
 - **Slack = Required − Arrival**（setup）；hold 反之。slack < 0 即违例。
 - **WNS / TNS**：最差负 slack / 总负 slack，衡量违例严重程度。
 - **Effective Clock Period (ECP)**：综合衡量关键路径的等效时钟周期，越低越好。
@@ -43,7 +44,7 @@
 
 **任务目标**：对已布线的 **Ibex RISC-V 核**（`ibex_core`，Nangate45）做一次 **timing ECO**，在满足等价与物理签核的前提下尽可能降低 **ECP**。
 
-**基线**：满足 2.2 ns 时钟，slack 33 ps，有效时钟周期 **ECP = 2.167 ns**。
+**基线**：满足 2.2 ns 时钟（**454.5 MHz ≈ 0.455 GHz**），slack 33 ps，有效时钟周期 **ECP = 2.167 ns**（约 461.5 MHz）。
 
 ### 4.1 环境
 
@@ -51,6 +52,7 @@
 - **机器**：8 CPU 核、64 GiB RAM、无 GPU。
 - **工艺**：Nangate45（FreePDK45）。
 - **基线设计**：已布线的 Ibex core + 相关流程脚本与检查点。
+- **设计规模**：`ibex_core` 是一个较小的 32 位 RISC-V 核；rollout 的顺序等价证明按名称匹配到约 **1,938 个状态元素**。ECO 预算为「改/删 ≤104 + 新增 ≤104」，属于局部微调。
 
 ### 4.2 允许改什么（核心约束）
 
@@ -112,12 +114,12 @@
 ### 5.2 Timing 的测量与报告方式
 
 - **基线报告**：`/task/baseline/flow-logs/6_report.json` 包含 `setup_slack`、`power__total`、`design__instance__area`、`time` 等指标；`/task/baseline/reports/power.json` 记录功耗；基线网表为 `/task/baseline/6_final.v`。
-- **ECP 口径**：基线在 2.2 ns 时钟下 setup slack 为 33 ps，所以 **ECP = 2.2 ns − 0.033 ns = 2.167 ns**，即“标称周期 − 最差 setup slack”。
+- **ECP 口径**：基线在 2.2 ns（454.5 MHz）时钟下 setup slack 为 33 ps，所以 **ECP = 2.2 ns − 0.033 ns = 2.167 ns**（约 461.5 MHz），即“标称周期 − 最差 setup slack”。
 - **分析流程**：每次 ECO 后，OpenROAD 重布线并提取寄生参数，OpenSTA 重新计算 setup/hold slack、关键路径与 ECP；同时检查布线 DRC、天线效应、面积/功耗/线长上限和顺序 LEC。
 - **逐路径分析**：Rollout 中智能体用 Python 配合 OpenSTA 的 Tcl/C++ 接口（如 `getTimingPaths`、`getEndpointSlacks`、`getPinSlack`、`getPinArrival`）导出最差路径和逐 pin 到达时间，并统计 100 条最差 setup 路径寻找共同瓶颈；相关文件有 `path.json`、`probe.log`、`fa_paths.log`、`read_timing.log`。
 - **迭代日志**：`/tmp/tflow-eco/apply.log`（带 `ECO_*` 标记）、`route.log`、`verify.log`、`delta.json`，以及每次试跑的 `trial*.log`。
 - **迭代闭环**：`orfs-agent-run eco`（从布线检查点快速试跑）→ 查看 ECP / slack / DRC / PPA / 改动数 → 调整 `eco.tcl` → 最终 `orfs-agent-run finish`（从 RTL 重建 + 应用 ECO + 重布线，等同签核）。
-- **Rollout 结果示例**：7 个单元替换把 ECP 从 2.1671 ns 降到 2.1465 ns，setup/hold 满足，零布线 DRC / 天线违例。
+- **Rollout 结果示例**：7 个单元替换把 ECP 从 2.1671 ns（约 461.4 MHz）降到 2.1465 ns（约 465.9 MHz），setup/hold 满足，零布线 DRC / 天线违例。
 
 ## 6. 术语表
 

@@ -134,6 +134,7 @@
 
   <h2>3. Timing 基础速查</h2>
   <ul>
+    <li><strong>周期与频率</strong>：<code>f = 1 / T</code>；2.2 ns ≈ <strong>454.5 MHz</strong>（0.455 GHz），1 ns = 1 GHz。</li>
     <li><strong>Slack = Required − Arrival</strong>（setup）；hold 反之。slack &lt; 0 即违例。</li>
     <li><strong>WNS / TNS</strong>：最差负 slack / 总负 slack，衡量违例严重程度。</li>
     <li><strong>Effective Clock Period (ECP)</strong>：综合衡量关键路径的等效时钟周期，越低越好。</li>
@@ -146,7 +147,7 @@
   <h2>4. 案例：Ergodex · VT01 Ibex ECO</h2>
   <div class="card">
     <p><strong>任务目标</strong>：对已布线的 <strong>Ibex RISC-V 核</strong>（<code>ibex_core</code>，Nangate45）做一次 <strong>timing ECO</strong>，在满足等价与物理签核的前提下尽可能降低 <strong>ECP</strong>。</p>
-    <p><strong>基线</strong>：满足 2.2 ns 时钟，slack 33 ps，有效时钟周期 <strong>ECP = 2.167 ns</strong>。</p>
+    <p><strong>基线</strong>：满足 2.2 ns 时钟（<strong>454.5 MHz ≈ 0.455 GHz</strong>），slack 33 ps，有效时钟周期 <strong>ECP = 2.167 ns</strong>（约 461.5 MHz）。</p>
 
     <h3>4.1 环境</h3>
     <ul>
@@ -154,6 +155,7 @@
       <li><strong>机器</strong>：8 CPU 核、64 GiB RAM、无 GPU。</li>
       <li><strong>工艺</strong>：Nangate45（FreePDK45）。</li>
       <li><strong>基线设计</strong>：已布线的 Ibex core + 相关流程脚本与检查点。</li>
+      <li><strong>设计规模</strong>：<code>ibex_core</code> 是一个较小的 32 位 RISC-V 核；rollout 的顺序等价证明按名称匹配到约 <strong>1,938 个状态元素</strong>。ECO 预算为「改/删 ≤104 + 新增 ≤104」，属于局部微调。</li>
     </ul>
 
     <h3>4.2 允许改什么（核心约束）</h3>
@@ -228,12 +230,12 @@
   <h3>5.2 Timing 的测量与报告方式</h3>
   <ul>
     <li><strong>基线报告</strong>：<code>/task/baseline/flow-logs/6_report.json</code> 包含 <code>setup_slack</code>、<code>power__total</code>、<code>design__instance__area</code>、<code>time</code> 等指标；<code>/task/baseline/reports/power.json</code> 记录功耗；基线网表为 <code>/task/baseline/6_final.v</code>。</li>
-    <li><strong>ECP 口径</strong>：基线在 2.2 ns 时钟下 setup slack 为 33 ps，所以 <strong>ECP = 2.2 ns − 0.033 ns = 2.167 ns</strong>，即“标称周期 − 最差 setup slack”。</li>
+    <li><strong>ECP 口径</strong>：基线在 2.2 ns（454.5 MHz）时钟下 setup slack 为 33 ps，所以 <strong>ECP = 2.2 ns − 0.033 ns = 2.167 ns</strong>（约 461.5 MHz），即“标称周期 − 最差 setup slack”。</li>
     <li><strong>分析流程</strong>：每次 ECO 后，OpenROAD 重布线并提取寄生参数，OpenSTA 重新计算 setup/hold slack、关键路径与 ECP；同时检查布线 DRC、天线效应、面积/功耗/线长上限和顺序 LEC。</li>
     <li><strong>逐路径分析</strong>：Rollout 中智能体用 Python 配合 OpenSTA 的 Tcl/C++ 接口（如 <code>getTimingPaths</code>、<code>getEndpointSlacks</code>、<code>getPinSlack</code>、<code>getPinArrival</code>）导出最差路径和逐 pin 到达时间，并统计 100 条最差 setup 路径寻找共同瓶颈；相关文件有 <code>path.json</code>、<code>probe.log</code>、<code>fa_paths.log</code>、<code>read_timing.log</code>。</li>
     <li><strong>迭代日志</strong>：<code>/tmp/tflow-eco/apply.log</code>（带 <code>ECO_*</code> 标记）、<code>route.log</code>、<code>verify.log</code>、<code>delta.json</code>，以及每次试跑的 <code>trial*.log</code>。</li>
     <li><strong>迭代闭环</strong>：<code>orfs-agent-run eco</code>（从布线检查点快速试跑）→ 查看 ECP / slack / DRC / PPA / 改动数 → 调整 <code>eco.tcl</code> → 最终 <code>orfs-agent-run finish</code>（从 RTL 重建 + 应用 ECO + 重布线，等同签核）。</li>
-    <li><strong>Rollout 结果示例</strong>：7 个单元替换把 ECP 从 2.1671 ns 降到 2.1465 ns，setup/hold 满足，零布线 DRC / 天线违例。</li>
+    <li><strong>Rollout 结果示例</strong>：7 个单元替换把 ECP 从 2.1671 ns（约 461.4 MHz）降到 2.1465 ns（约 465.9 MHz），setup/hold 满足，零布线 DRC / 天线违例。</li>
   </ul>
 
   <h2>6. 术语表</h2>

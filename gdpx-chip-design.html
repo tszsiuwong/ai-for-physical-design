@@ -191,7 +191,8 @@
   <div class="card">
     <h3><span class="tag">Ergodex</span>VT01 Ibex ECO</h3>
     <p><strong>定位</strong>：AI 做后端物理设计 / 时序收敛（engineering change order）。</p>
-    <p><strong>任务</strong>：对已布线的 Ibex RISC-V 核（<code>ibex_core</code>，Nangate45）做 timing ECO，改善时序与 ECP。基线满足 2.2 ns 时钟、33 ps slack，有效时钟周期 ECP = 2.167 ns；目标是在约束下尽量降低 ECP。</p>
+    <p><strong>任务</strong>：对已布线的 Ibex RISC-V 核（<code>ibex_core</code>，Nangate45）做 timing ECO，改善时序与 ECP。基线满足 2.2 ns 时钟（<strong>454.5 MHz ≈ 0.455 GHz</strong>）、33 ps slack，有效时钟周期 ECP = 2.167 ns（约 461.5 MHz）；目标是在约束下尽量降低 ECP。</p>
+    <p><strong>设计规模</strong>：<code>ibex_core</code> 是较小的 32 位 RISC-V 核，rollout 的顺序等价证明按名称匹配到约 1,938 个状态元素；ECO 预算为改/删 ≤104 + 新增 ≤104，属于局部微调。</p>
     <p><strong>关键约束</strong>（详见 <code>/task/eco_spec.md</code>）：</p>
     <ul>
       <li>仅通过 <code>/app/eco.tcl</code>（及其 source 的 <code>hooks/*.tcl</code>、<code>helpers/*.py</code>）提交 ECO；<code>/app</code> 其他内容不可改动。</li>
@@ -212,10 +213,10 @@
       <li>开源栈：<code>orfs-agent-run</code> 封装 <strong>OpenROAD-flow-scripts（ORFS）</strong>；<strong>OpenROAD</strong> 做 floorplan/place/CTS/route 与 ECO 重布线；<strong>OpenSTA（<code>sta</code>/<code>dbSta</code>）</strong>做 STA；<strong>Yosys + slang</strong> 从 RTL 重建网表；<strong>ABC</strong> 配合做顺序等价证明（rollout 记录：1,938 个状态元素匹配、7,858 个 frame 输出被证明）。</li>
       <li>任务封装脚本：<code>/opt/tflow/task_run.py</code>、<code>eco_route.tcl</code>、<code>eco_delta.py</code>。</li>
       <li>基线报告：<code>/task/baseline/flow-logs/6_report.json</code>（<code>setup_slack</code>、<code>power__total</code>、<code>design__instance__area</code>、<code>time</code>）、<code>/task/baseline/reports/power.json</code>；基线网表 <code>6_final.v</code>。</li>
-      <li>ECP 口径：2.2 ns 时钟 − 33 ps slack = <strong>2.167 ns</strong>（标称周期 − 最差 setup slack）。</li>
+      <li>ECP 口径：2.2 ns（454.5 MHz）时钟 − 33 ps slack = <strong>2.167 ns</strong>（约 461.5 MHz，即标称周期 − 最差 setup slack）。</li>
       <li>每次 ECO 后 OpenROAD 重布线并提取寄生，OpenSTA 重算 setup/hold slack、关键路径与 ECP，同时检查 DRC、天线、面积/功耗/线长与 LEC；智能体另用 Python 调 OpenSTA 接口（<code>getTimingPaths</code>、<code>getEndpointSlacks</code>、<code>getPinSlack</code>、<code>getPinArrival</code>）导出逐路径数据。</li>
       <li>迭代日志：<code>apply.log</code>（<code>ECO_*</code> 标记）、<code>route.log</code>、<code>verify.log</code>、<code>delta.json</code>、<code>trial*.log</code>；试跑用 <code>orfs-agent-run eco</code>，最终签核用 <code>orfs-agent-run finish</code>。</li>
-      <li>示例：7 个单元替换把 ECP 从 2.1671 ns 降到 2.1465 ns，setup/hold 满足，零布线 DRC/天线违例。</li>
+      <li>示例：7 个单元替换把 ECP 从 2.1671 ns（约 461.4 MHz）降到 2.1465 ns（约 465.9 MHz），setup/hold 满足，零布线 DRC/天线违例。</li>
       <li>更详细说明见 <code>physical-design-timing-closure.md</code> 第 5 节。</li>
     </ul>
   </div>
