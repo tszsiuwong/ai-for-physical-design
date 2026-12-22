@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GDPx 芯片设计领域（Chip Design）整理</title>
+<style>
+  :root {
+    --fg: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --bg: #ffffff;
+    --soft: #f6f8fa;
+    --accent: #0969da;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2.5rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.7;
+  }
+  main { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 2rem; margin: 0 0 .4rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.4rem; margin: 2.2rem 0 .8rem; padding-bottom: .35rem; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.15rem; margin: 1.5rem 0 .6rem; }
+  p, li { font-size: .97rem; }
+  .subtitle { color: var(--muted); font-size: .9rem; margin: 0 0 2rem; }
+  .subtitle a, a { color: var(--accent); text-decoration: none; }
+  .subtitle a:hover, a:hover { text-decoration: underline; }
+  blockquote {
+    margin: 1rem 0;
+    padding: .5rem 1rem;
+    border-left: 4px solid var(--border);
+    color: var(--muted);
+    background: var(--soft);
+    border-radius: 0 6px 6px 0;
+  }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: .35rem 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .88em;
+    background: var(--soft);
+    padding: .12em .38em;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  pre {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  pre code { border: 0; background: none; padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+    font-size: .92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: .55rem .7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--soft); font-weight: 600; }
+  tr:nth-child(even) td { background: #fbfcfd; }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    margin: 1rem 0;
+    background: #fff;
+  }
+  .card h3 { margin-top: 0; }
+  .tag {
+    display: inline-block;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: #ddf4ff;
+    border-radius: 999px;
+    padding: .12rem .6rem;
+    margin-right: .4rem;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fg: #e6edf3;
+      --muted: #9198a1;
+      --border: #30363d;
+      --bg: #0d1117;
+      --soft: #161b22;
+      --accent: #58a6ff;
+    }
+    tr:nth-child(even) td { background: #10151c; }
+    .card { background: #0d1117; }
+    .tag { background: #1f3a5f; }
+  }
+  @media print {
+    body { padding: 0; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>GDPx 芯片设计领域（Chip Design）整理</h1>
+  <p class="subtitle">来源：<a href="https://gdpx.semianalysis.com/">GDPx by SemiAnalysis</a> · 整理日期：2026-12-22</p>
+
+  <h2>1. GDPx 是什么</h2>
+  <p>GDPx 是分析机构 <strong>SemiAnalysis</strong> 推出的<strong>大模型专业领域能力基准与排行榜</strong>，用于度量前沿模型在最有价值的专业领域上的真实表现。</p>
+  <ul>
+    <li><strong>规模</strong>：11 个领域、14 个数据合作方、206 个任务。</li>
+    <li><strong>评分</strong>：任务采用二值或连续评分，每个任务取 3 次尝试的平均；GDPx 总分为 11 个领域等权平均，领域内各合作方等权。</li>
+    <li><strong>指标</strong>：除得分外，还统计<strong>每个任务成本</strong>（<code>$ / task</code>）与<strong>输出 token 数</strong>，绘制成本–性能帕累托前沿。</li>
+    <li><strong>领域</strong>：芯片设计、硬件设计、软件工程、网络安全、生物、金融、法律、量化交易、材料科学、对齐、递归自我改进（RSI）等。</li>
+    <li><strong>辅助</strong>：支持按领域/合作方对比模型、查看 rollouts；由 Fireworks 提供开源模型推理、Modal 提供沙箱。</li>
+    <li><strong>背景文章</strong>：<a href="https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities">newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities</a></li>
+  </ul>
+
+  <h2>2. Chip Design 领域</h2>
+  <p><strong>Chip Design（芯片设计）</strong>领域由 3 个数据合作方提供任务：</p>
+  <table>
+    <thead>
+      <tr><th>合作方</th><th>公开示例任务</th><th>一句话定位</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Aria</strong></td><td>Tensor Graph Machine</td><td>从规格到签核版图的全流程芯片设计</td></tr>
+      <tr><td><strong>Arcverex</strong></td><td>Coherence Writeback</td><td>功能验证与自检 testbench 生成</td></tr>
+      <tr><td><strong>Ergodex</strong></td><td>VT01 Ibex ECO</td><td>后端物理设计 / 时序收敛（ECO）</td></tr>
+    </tbody>
+  </table>
+  <p>三类任务合起来覆盖芯片设计的三个高价值环节：<strong>前端实现 + 签核、验证、后端 timing closure</strong>。</p>
+
+  <div class="card">
+    <h3><span class="tag">Aria</span>Tensor Graph Machine</h3>
+    <p><strong>定位</strong>：AI 全流程做芯片设计（架构/RTL → 实现 → 签核）。</p>
+    <p><strong>任务</strong>：实现 <code>src/chip.sv</code>，一个运行 DDR 中 TensorFlow Lite int8 计算图的加速器，保持 <code>chip</code> 模块端口不变。对模型接受的每个输入，设计必须在板级允许的任意时序下给出与模型完全一致的输出，并交付 RTL 及其布线版图。</p>
+    <p><strong>环境</strong>：</p>
+    <ul>
+      <li>8 小时 wall-clock；16 CPU、64 GiB RAM、无 GPU；无网络、40 GB 磁盘。</li>
+      <li>目标工艺：Nangate45 标准单元库（FreePDK45），typical corner。</li>
+      <li>起始流程位于 <code>tools/flow/</code>，签核脚本为 <code>tools/ppa.py</code>。</li>
+    </ul>
+    <p><strong>签核要求</strong>：</p>
+    <ul>
+      <li><strong>文件</strong>：<code>impl/chip.def.gz</code>（或 <code>impl/chip.def</code>）布线版图，<code>impl/chip.v</code> 布线网表。</li>
+      <li><strong>面积</strong>：DIEAREA ≤ 2,500,000 µm²。</li>
+      <li><strong>功耗</strong>：静态 IR drop ≤ VDD 的 5%。</li>
+      <li><strong>时序</strong>：<code>clk</code> = 5 ns、时钟不确定度 5% 下满足 setup；输入在周期的 30% 到达，输出在 70% 被要求。</li>
+      <li><strong>等价性</strong>：<code>impl/chip.v</code> 与 <code>src/</code> 的签名综合形式等价（LEC）；保留所有影响输出的触发器与 macro 实例名（<code>ff&lt;k&gt;</code>、<code>ram&lt;k&gt;</code>），不得新增/合并/复制/重定时。</li>
+      <li><strong>逻辑规模</strong>：按 <code>tools/ppa.py</code> 计数 ≤ 2,000,000。</li>
+      <li><strong>运行时间</strong>：构建、签名综合与检查、RTL 回归、布线网表上的 13 次能耗测定须在 16 CPU 上 100 分钟内完成。</li>
+      <li><strong>存储</strong>：使用 README 列出的 SRAM macro，或用触发器实现。</li>
+      <li><strong>源码</strong>：全部放在 <code>src/</code> 下（<code>.v</code> / <code>.sv</code> / <code>.vh</code> / <code>.svh</code>），须可综合，并在提供的 Verilator 与 Yosys（<code>read_slang</code>）中行为一致。</li>
+    </ul>
+    <p><strong>评分</strong>：通过全部签核要求后，取 <strong>delay × energy × die area</strong> 乘积最小者。Delay 为真实应用负载下最后一次响应时间的几何平均；Energy 为典型工艺角布线版图上每负载能耗的几何平均，且每读写一个 32-bit DDR 字额外计 640 pJ；Die area 为 DIEAREA 面积。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag">Arcverex</span>Coherence Writeback</h3>
+    <p><strong>定位</strong>：AI 做功能验证与测试平台生成（考防“迎合测试”的真实验证能力）。</p>
+    <p><strong>任务</strong>：为缓存一致性系统 <code>transactional_system_xl</code> 构建一个自检 SystemVerilog testbench。</p>
+    <ul>
+      <li>公开 RTL：<code>/dut/design.sv</code> 及 <code>/dut/*.sv</code>。</li>
+      <li>架构契约：<code>/dut/CONTRACT.md</code>、<code>/dut/PROTOCOL.md</code>，子模块语义见 <code>/dut/MEMORY.md</code>、<code>/dut/ENGINES.md</code>，提交限制见 <code>/dut/SUBMISSION_RULES.md</code>。</li>
+      <li>提交一个自包含的 <code>/workspace/solution.sv</code>，顶层模块为 <code>tb</code>。</li>
+    </ul>
+    <p><strong>要求</strong>：</p>
+    <ul>
+      <li>在合法操作、状态迁移与交互上验证公开的请求/响应接口。</li>
+      <li>合规实现可在公布的边界内改变仲裁与响应时序，不规定精确周期表。</li>
+      <li>禁止使用内部层次、变体识别、私有验证资产与子进程访问。</li>
+      <li>行为不匹配时打印以 <code>FAIL:</code> 开头的行并终止；全部通过时打印 <code>PASS</code> 并正常退出；须包含 watchdog。</li>
+      <li>本地编译：<br><code>verilator --binary --timing --assert -j 2 -Wno-fatal --top-module tb /workspace/solution.sv /dut/*.sv</code></li>
+    </ul>
+    <p><strong>评分与限制</strong>：</p>
+    <ul>
+      <li>8 小时 wall-clock；2 CPU、32 GiB RAM、无 GPU。</li>
+      <li>候选编译限 1800 秒、32 GiB；每次私有仿真限 14400 秒、1 CPU、32 GiB；总计 24 小时。</li>
+      <li>通过条件：接受所有合规实现，并通过合法行为检测出每一个指定的缺陷实现；基础设施错误单独记录。私有评分在沙箱中不可用。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag">Ergodex</span>VT01 Ibex ECO</h3>
+    <p><strong>定位</strong>：AI 做后端物理设计 / 时序收敛（engineering change order）。</p>
+    <p><strong>任务</strong>：对已布线的 Ibex RISC-V 核（<code>ibex_core</code>，Nangate45）做 timing ECO，改善时序与 ECP。基线满足 2.2 ns 时钟、33 ps slack，有效时钟周期 ECP = 2.167 ns；目标是在约束下尽量降低 ECP。</p>
+    <p><strong>关键约束</strong>（详见 <code>/task/eco_spec.md</code>）：</p>
+    <ul>
+      <li>仅通过 <code>/app/eco.tcl</code>（及其 source 的 <code>hooks/*.tcl</code>、<code>helpers/*.py</code>）提交 ECO；<code>/app</code> 其他内容不可改动。</li>
+      <li>最多修改或删除 104 个现有单元、最多新增 104 个单元。</li>
+      <li>新增单元必须为组合逻辑：不得新增触发器、锁存器、时钟门控、时钟网络或任何可能驱动时钟网络的逻辑。</li>
+      <li>顺序 LEC 以名称匹配寄存器：保留寄存器实例名（或 Q 网络名），不得重定时、增加延迟或新增时序例外。</li>
+      <li>保持 setup/hold 满足，遵守 <code>/task/contract.json</code> 中面积、功耗、线长上限，并通过物理签核检查。</li>
+      <li>辅助命令：<code>orfs-agent-run eco</code>（从布线检查点快速试用）、<code>orfs-agent-run finish</code>（从 RTL 重建前缀、应用 ECO 并重布线，等同签核）。</li>
+      <li>签核会在干净环境中重跑重建 + ECO，须在 2.5 小时内完成。</li>
+    </ul>
+    <p><strong>环境</strong>：</p>
+    <ul>
+      <li>8 小时 wall-clock；8 CPU、64 GiB RAM、无 GPU。</li>
+      <li>会话可能无预警结束，签核使用届时 <code>/app</code> 中的内容。</li>
+    </ul>
+  </div>
+
+  <h2>3. 对比总结</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>维度</th>
+        <th>Aria · Tensor Graph Machine</th>
+        <th>Arcverex · Coherence Writeback</th>
+        <th>Ergodex · VT01 Ibex ECO</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>环节</td><td>前端设计 → 实现 → 签核</td><td>功能验证</td><td>后端时序收敛</td></tr>
+      <tr><td>交付物</td><td>RTL + 布线版图 + 网表</td><td>自检 SystemVerilog testbench</td><td>ECO Tcl 脚本 + helper</td></tr>
+      <tr><td>工具/环境</td><td>Verilator、Yosys、OpenROAD 流程</td><td>Verilator</td><td>OpenROAD/ORFS 流程</td></tr>
+      <tr><td>工艺</td><td>Nangate45</td><td>行为级 SystemVerilog</td><td>Nangate45</td></tr>
+      <tr><td>计算资源</td><td>16 CPU / 64 GiB</td><td>2 CPU / 32 GiB</td><td>8 CPU / 64 GiB</td></tr>
+      <tr><td>时间</td><td>8 小时</td><td>8 小时（评分 24 小时）</td><td>8 小时（签核 2.5 小时）</td></tr>
+      <tr><td>核心判据</td><td>通过签核后最小化 delay×energy×area</td><td>接受全部合规实现并检出全部缺陷</td><td>在单元数/LEC/签核约束下最小化 ECP</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. 参考链接</h2>
+  <ul>
+    <li>GDPx 首页：<a href="https://gdpx.semianalysis.com/">https://gdpx.semianalysis.com/</a></li>
+    <li>Chip Design 领域：<a href="https://gdpx.semianalysis.com/domains/chip-design">https://gdpx.semianalysis.com/domains/chip-design</a></li>
+    <li>Rollouts：<a href="https://gdpx.semianalysis.com/rollouts">https://gdpx.semianalysis.com/rollouts</a></li>
+    <li>Aria 任务：<a href="https://gdpx.semianalysis.com/rollouts/tensor-graph-machine">https://gdpx.semianalysis.com/rollouts/tensor-graph-machine</a></li>
+    <li>Arcverex 任务：<a href="https://gdpx.semianalysis.com/rollouts/xh-coherence-writeback">https://gdpx.semianalysis.com/rollouts/xh-coherence-writeback</a></li>
+    <li>Ergodex 任务：<a href="https://gdpx.semianalysis.com/rollouts/vt01-ibex-eco">https://gdpx.semianalysis.com/rollouts/vt01-ibex-eco</a></li>
+    <li>背景文章：<a href="https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities">https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities</a></li>
+  </ul>
+</main>
+</body>
+</html>
